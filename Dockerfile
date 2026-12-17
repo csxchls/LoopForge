@@ -14,6 +14,10 @@ FROM --platform=$BUILDPLATFORM golang:1.26.11-bookworm AS build
 ARG TARGETOS
 ARG TARGETARCH
 WORKDIR /src
+# A blocked proxy.golang.org resets module downloads; compose.dev.yaml passes a
+# reachable proxy by default. An empty value keeps the Go default.
+ARG GOPROXY=
+ENV GOPROXY=${GOPROXY:-https://proxy.golang.org,direct}
 # Empty lets build-binaries.sh size parallelism from the builder's CPUs and memory.
 ARG LOOPFORGE_BUILD_JOBS=
 ENV LOOPFORGE_BUILD_JOBS=${LOOPFORGE_BUILD_JOBS}
