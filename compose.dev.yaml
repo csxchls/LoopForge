@@ -13,5 +13,8 @@ services:
         # Override with GOPROXY=<proxy,direct> in the environment when this host
         # cannot reach proxy.golang.org.
         GOPROXY: ${GOPROXY-https://goproxy.cn,direct}
+        # Prepend a GitHub mirror when github.com is unreachable, e.g.
+        # https://ghfast.top/ — empty downloads from github.com directly.
+        PYTHON_STANDALONE_MIRROR: ${PYTHON_STANDALONE_MIRROR:-}
     environment:
       AGENTFLOW_ISOLATED_IMAGE: loopforge-platform:local

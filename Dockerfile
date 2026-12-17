@@ -44,6 +44,9 @@ RUN --mount=type=cache,target=/root/.npm apt-get update && apt-get install -y --
 # cannot hold; the hooks never use curses.
 ARG TARGETARCH
 ARG PYTHON_STANDALONE=20261110/cpython-3.12.16+20261110
+# Prepend a GitHub mirror for hosts that cannot reach github.com directly,
+# e.g. https://ghfast.top/ or https://gh-proxy.com/; SHA-256 still verifies.
+ARG PYTHON_STANDALONE_MIRROR=
 ARG PYTHON_STANDALONE_SHA256_AMD64=6a9e62dad033790aef722dbd370e0ce76ce17b73627ba3ae679f537049350b39
 ARG PYTHON_STANDALONE_SHA256_ARM64=b6a41defec4975d94b4ff1950236e7383e5c02ba40ea48c9ec33c66087a35aab
 RUN case "${TARGETARCH:-amd64}" in \
@@ -51,7 +54,7 @@ RUN case "${TARGETARCH:-amd64}" in \
       arm64) arch=aarch64 sum="${PYTHON_STANDALONE_SHA256_ARM64}" ;; \
       *) echo "unsupported arch ${TARGETARCH}" >&2; exit 1 ;; \
     esac \
- && curl -fsSL -o /tmp/python.tar.gz "https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_STANDALONE}-${arch}-unknown-linux-gnu-install_only_stripped.tar.gz" \
+ && curl -fsSL -o /tmp/python.tar.gz "${PYTHON_STANDALONE_MIRROR}https://github.com/astral-sh/python-build-standalone/releases/download/${PYTHON_STANDALONE}-${arch}-unknown-linux-gnu-install_only_stripped.tar.gz" \
  && echo "${sum}  /tmp/python.tar.gz" | sha256sum -c - \
  && mkdir -p /app \
  && tar -xzf /tmp/python.tar.gz -C /app \
